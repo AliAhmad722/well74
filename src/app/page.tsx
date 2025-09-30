@@ -1,103 +1,141 @@
-import Image from "next/image";
+// app/page.tsx
+"use client";
 
-export default function Home() {
+import { useEffect, useRef, useState } from "react";
+
+const SNIPPET = `// init: hacker console
+const user = "Ali Ahmad";
+const role = "AI Student";
+
+console.log("User:", user);
+console.log("Role:", role);
+console.log("Status: booting neural agent...");
+
+for (let i = 0; i < 3; i++) {
+  console.log("ping", i);
+}
+
+// scanning network...
+console.log("Scan complete. No threats found.");
+`;
+
+export default function HackerPage() {
+  const [typed, setTyped] = useState("");
+  const [logs, setLogs] = useState<string[]>([]);
+  const idxRef = useRef(0);
+  const intervalRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    // typing effect
+    function step() {
+      const i = idxRef.current;
+      if (i <= SNIPPET.length) {
+        setTyped(SNIPPET.slice(0, i));
+        idxRef.current = i + 1;
+        intervalRef.current = window.setTimeout(step, 14); // speed: lower = faster
+      } else {
+        // finished typing, simulate running and push logs
+        simulateRun();
+      }
+    }
+    step();
+
+    return () => {
+      if (intervalRef.current) clearTimeout(intervalRef.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function simulateRun() {
+    // push lines gradually to logs
+    const outputLines = [
+      "→ Compiling module: core.sys ... done",
+      "→ Loading neural agent... [█████_____]",
+      "→ Neural agent: ONLINE",
+      "→ Starting telemetry...",
+      "User: Ali Ahmad",
+      "Role: AI Student",
+      "Status: booting neural agent...",
+      "ping 0",
+      "ping 1",
+      "ping 2",
+      "→ Scanning network endpoints...",
+      "→ Scan complete. No threats found.",
+      ">> SESSION READY",
+    ];
+    let k = 0;
+    const t = setInterval(() => {
+      setLogs((prev) => [...prev, outputLines[k]]);
+      k++;
+      if (k >= outputLines.length) clearInterval(t);
+    }, 450);
+  }
+
+  // click to clear logs / restart
+  function handleRestart() {
+    setTyped("");
+    setLogs([]);
+    idxRef.current = 0;
+    if (intervalRef.current) clearTimeout(intervalRef.current);
+    // small delay then restart typing
+    setTimeout(() => {
+      // re-run effect-like typing
+      let i = 0;
+      function step2() {
+        if (i <= SNIPPET.length) {
+          setTyped(SNIPPET.slice(0, i));
+          i++;
+          intervalRef.current = window.setTimeout(step2, 10);
+        } else {
+          simulateRun();
+        }
+      }
+      step2();
+    }, 200);
+  }
+
+  // cursor blink style via CSS class .cursor (in globals.css)
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <main className="h-screen hacker-bg text-neon flex items-center justify-center p-6">
+      {/* matrix overlay */}
+      <div className="matrix" aria-hidden />
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+      <div className="terminal" role="region" aria-label="Hacker terminal">
+        <div className="term-header">
+          <div className="dots">
+            <span className="dot red" />
+            <span className="dot yellow" />
+            <span className="dot green" />
+          </div>
+          <div className="term-title">ali@matrix: ~/ai-project</div>
+          <button className="btn" onClick={handleRestart} title="Restart typing">
+            Restart
+          </button>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+
+        <div className="term-body">
+          <div className="left-pane">
+            <pre className="code-block">
+              <code>{typed}</code>
+              <span className="cursor">▉</span>
+            </pre>
+          </div>
+
+          <div className="right-pane" aria-live="polite">
+            <div className="log-title">Console</div>
+            <div className="logs">
+              {logs.map((l, i) => (
+                <div key={i} className="log-line">
+                  <span className="log-time">{new Date().toLocaleTimeString()}</span>
+                  <span className="log-text">{l}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="term-footer">Press <kbd>R</kbd> to restart</div>
+      </div>
+    </main>
   );
 }
